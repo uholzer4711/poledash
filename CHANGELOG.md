@@ -3,6 +3,55 @@
 All notable changes to **polestar-dash**. Format roughly follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC.
 
+## [1.56.0] — 2026-12-07
+
+### Added
+
+- **Winter mode** — a topbar switch (Off / Auto / On), exposed next to
+  the theme/view toggles so it's visible on every page, cuts the poll
+  cadence to a handful of times a day instead of every few minutes.
+  Meant for a car left parked for an extended period (winter break,
+  long trip, storage): the usual adaptive night/idle throttling
+  already spares the account during a normal overnight park, but a
+  car sitting unused for weeks still gets woken every 10–20 minutes,
+  which does nothing useful and slowly drains the 12V battery.
+  - **Off**: unchanged — normal adaptive cadence.
+  - **On**: the reduced floor (default 4 h main poll, 6 h C3)
+    applies immediately.
+  - **Auto** (default): engages itself once the odometer hasn't
+    moved for `WINTER_AUTO_IDLE_DAYS` (default 3) days — compares the
+    latest `VehicleSnapshot.odometer_km` against the closest reading
+    at-or-before the cutoff, two indexed lookups instead of a table
+    scan. No action needed before leaving the car, and none on
+    return — the next drive clears it on its own.
+  - Charging or driving always override the winter floor immediately
+    (checked first in `scheduler._adaptive_interval`), so a trickle
+    top-up or an unexpected move stays fully responsive. Door/lock,
+    GPS, rain, software and low-SoC checks keep running — just on the
+    slower cadence, not disabled.
+  - New `AppSetting` (`winter_mode`: off/auto/on) via
+    `GET/POST /api/app-settings/winter-mode`; new config floors
+    `WINTER_POLL_INTERVAL_MIN` / `C3_WINTER_POLL_INTERVAL_MIN` /
+    `WINTER_AUTO_IDLE_DAYS`. Settings page gets a dedicated section
+    with the same three-way switch and a plain-language explanation.
+  - Deliberately **not** styled like the demo-instance banner (full
+    orange fill) — this can stay up for months, and the design
+    system's orange budget (≤5 % of surface, signal only) means a
+    permanent full-bleed block is the wrong tool here. Neutral
+    background, orange only on the one accent word, plus a thin
+    orange top border.
+
+### Verified
+
+- `.venv/bin/python -m pytest -q`: 86 passed.
+- `ruff check src tests`: clean.
+- Manual exercise of the tri-state setting and the auto-detection
+  query (`winter_mode_auto_active`) against a scratch SQLite DB:
+  correct for "on"/"off"/"auto with no history yet" and for a
+  synthetic not-moved-in-N-days odometer history.
+- Jinja parse check on `base.html` / `settings.html` after the
+  template edits (topbar switch, banner, new settings section).
+
 ## [1.54.0] — 2026-09-04
 
 ### Added

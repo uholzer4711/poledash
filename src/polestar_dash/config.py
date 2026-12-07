@@ -55,6 +55,19 @@ class Settings(BaseSettings):
     idle_poll_interval_min: int = Field(default=20, ge=2, le=1440)
     c3_idle_poll_interval_min: int = Field(default=15, ge=2, le=1440)
 
+    # --- Winter mode (long-term storage, e.g. car parked for months) ---
+    # The user-facing on/off/auto switch itself is an AppSetting (app_settings.py,
+    # exposed top-of-app so it's easy to find before putting the car away) — these
+    # are just the floors it applies and the auto-detection window.
+    # "auto" engages once the odometer hasn't moved for this many days. Keep
+    # this a few days, not one — an overnight park (or a weekend) must not
+    # trip it; this is for "parked for the season", not "parked overnight".
+    winter_auto_idle_days: int = Field(default=3, ge=1, le=60)
+    # Very slow floors — charging/driving still override these immediately, so
+    # plugging in for a top-up or an unexpected move stays responsive.
+    winter_poll_interval_min: int = Field(default=240, ge=2, le=1440)
+    c3_winter_poll_interval_min: int = Field(default=360, ge=2, le=1440)
+
     notify_door_open: bool = True
     notify_unlocked: bool = True
     # Opt-in: send a notification when the app logs an ERROR/CRITICAL. Deduped

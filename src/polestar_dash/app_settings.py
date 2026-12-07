@@ -112,6 +112,80 @@ def set_petrol_params(
         set_setting("petrol_co2_g_per_km", int(co2_g_per_km))
 
 
+# --- Winter mode (car parked for months, e.g. over the off-season) -----------
+# Exposed top-of-app, next to the theme/view switches, so it's the first thing
+# you see and can't miss setting before putting the car away. Tri-state:
+#   "off"  — normal adaptive polling (night/idle throttling as usual)
+#   "on"   — winter floors apply right now, unconditionally
+#   "auto" — winter floors apply once winter_mode_auto_active() says the car
+#            hasn't moved in winter_auto_idle_days (config) — set-and-forget,
+#            no need to remember to flip it back on return either.
+# Charging/driving always override the winter floor (see scheduler._adaptive_interval)
+# so the dashboard stays responsive to a trickle-charge or an actual drive.
+WINTER_MODE_KEY = "winter_mode"
+WINTER_MODE_DEFAULT = "auto"
+WINTER_MODE_VALUES = ("off", "auto", "on")
+
+
+def get_winter_mode() -> str:
+    raw = get_setting(WINTER_MODE_KEY, None)
+    return raw if raw in WINTER_MODE_VALUES else WINTER_MODE_DEFAULT
+
+
+def set_winter_mode(value: str) -> None:
+    if value not in WINTER_MODE_VALUES:
+        raise ValueError(f"winter mode must be one of {WINTER_MODE_VALUES}")
+    set_setting(WINTER_MODE_KEY, value)
+
+
+def winter_mode_auto_active(idle_days: int | None = None) -> bool:
+    """Signal for the 'auto' setting: the odometer hasn't moved in `idle_days`
+    (config default if not given). Compares the latest reading against the
+    closest one at-or-before the cutoff, rather than scanning every row in
+    between — two indexed point lookups instead of a 60-day table scan."""
+    from datetime import timedelta
+
+    from .config import get_settings
+    from .db.models import VehicleSnapshot
+    from .util import utcnow
+
+    if idle_days is None:
+        idle_days = get_settings().winter_auto_idle_days
+    cutoff = utcnow() - timedelta(days=idle_days)
+    with Session(get_engine()) as s:
+        latest = s.exec(
+            select(VehicleSnapshot)
+            .where(VehicleSnapshot.odometer_km.is_not(None))
+            .order_by(VehicleSnapshot.fetched_at.desc())
+            .limit(1)
+        ).first()
+        if latest is None or latest.odometer_km is None:
+            return False
+        reference = s.exec(
+            select(VehicleSnapshot)
+            .where(VehicleSnapshot.odometer_km.is_not(None))
+            .where(VehicleSnapshot.fetched_at <= cutoff)
+            .order_by(VehicleSnapshot.fetched_at.desc())
+            .limit(1)
+        ).first()
+        if reference is None or reference.odometer_km is None:
+            # Not enough history yet (e.g. fresh install) — don't auto-engage
+            # on an absence of evidence.
+            return False
+        return abs(latest.odometer_km - reference.odometer_km) < 0.5
+
+
+def winter_mode_effective() -> bool:
+    """Resolve the tri-state setting to an actual on/off — this is what the
+    scheduler and the UI badge check, not get_winter_mode() directly."""
+    mode = get_winter_mode()
+    if mode == "on":
+        return True
+    if mode == "off":
+        return False
+    return winter_mode_auto_active()
+
+
 CALIBRATED_BATTERY_KEY = "calibrated_battery_kwh"
 
 

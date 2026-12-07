@@ -13,7 +13,7 @@
   {# All fonts + JS are vendored under /static/vendor — a CDN outage or an
      offline phone in the car must not take the dashboard down. #}
   <link rel="stylesheet" href="/static/vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="/static/ujh.css?v=20260904a">
+  <link rel="stylesheet" href="/static/ujh.css?v=20261207a">
   <script>
     /* Pre-paint: resolve mobile vs web layout before first paint (no FOUC).
        localStorage['view-mode'] = 'mobile' | 'web' | unset(=auto by width).
@@ -40,11 +40,22 @@
   {% if demo_mode %}
   <div class="demo-banner" role="status">{{ demo_banner_text }}</div>
   {% endif %}
+  {% if winter_mode_active() %}
+  <div class="winter-banner" role="status">
+    <em class="accent">{{ t("Winter mode") }}</em> {{ t("active — polling reduced to protect the 12V battery.") }}
+    {% if winter_mode_setting() == 'auto' %}{{ t("Auto-detected: not moved for {d}+ days.", d=winter_auto_idle_days) }}{% endif %}
+  </div>
+  {% endif %}
   <div class="shell">
     <div class="topbar">
       <div><span class="live-dot" id="live-dot"></span><span id="live-text">{{ t("LIVE") }}</span></div>
       <div class="center">POLEDASH · POLESTAR TELEMETRY</div>
       <div class="right">
+        <span class="winter-switch" title="{{ t('Winter mode — minimal polling while the car is parked for months') }}">
+          <span class="winter-switch-label">{{ t("WINTER") }}</span>
+          <button type="button" id="winter-btn-off" class="{% if winter_mode_setting() == 'off' %}active{% endif %}" onclick="setWinterMode('off')">{{ t("Off") }}</button><span class="sep">/</span><button type="button" id="winter-btn-auto" class="{% if winter_mode_setting() == 'auto' %}active{% endif %}" onclick="setWinterMode('auto')">{{ t("Auto") }}</button><span class="sep">/</span><button type="button" id="winter-btn-on" class="{% if winter_mode_setting() == 'on' %}active{% endif %}" onclick="setWinterMode('on')">{{ t("On") }}</button>
+          {% if winter_mode_active() %}<span class="badge live ml-2"><span class="dot"></span>{{ t("ACTIVE") }}</span>{% endif %}
+        </span>
         <span class="lang-switch">
           <button type="button" class="{% if ui_lang() == 'de' %}active{% endif %}" onclick="setLang('de')">DE</button><span class="sep">/</span><button type="button" class="{% if ui_lang() == 'en' %}active{% endif %}" onclick="setLang('en')">EN</button>
         </span>
@@ -115,6 +126,11 @@
       try { await fetch('/api/app-settings/language?value=' + encodeURIComponent(v), { method: 'POST' }); }
       catch(e) {}
       location.reload();
+    }
+    async function setWinterMode(v){
+      try { await fetch('/api/app-settings/winter-mode?value=' + encodeURIComponent(v), { method: 'POST' }); }
+      catch(e) {}
+      location.reload();  // effective state (incl. the ACTIVE badge/banner) is server-resolved
     }
     // --- Mobil ⇄ Web view switch (mirrors the theme toggle) -------------------
     // localStorage['view-mode'] = 'mobile' | 'web' | unset(=auto by width).

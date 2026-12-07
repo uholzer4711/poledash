@@ -9,12 +9,54 @@
   {# Sticky jump-nav: the page is six long sections — without this, finding a
      setting means blind scrolling. Anchors pair with .anchor-target below. #}
   <nav class="subnav" aria-label="{{ t('Settings sections') }}">
+    <a href="#sec-winter">{{ t("Winter mode") }}</a>
     <a href="#sec-alerts">{{ t("Alerts") }}</a>
     <a href="#sec-pricing">{{ t("Pricing") }}</a>
     <a href="#sec-locations">{{ t("Locations") }}</a>
     <a href="#sec-vehicle">{{ t("Vehicle") }}</a>
     <a href="#sec-ops">{{ t("Integrations") }}</a>
   </nav>
+
+  <div class="section-head mt-8 anchor-target" id="sec-winter">
+    <div class="num-tag">{{ t("06.0 / WINTER MODE") }}</div>
+    <h1>{{ t("Parked for") }} <em class="accent">{{ t("months") }}</em></h1>
+  </div>
+
+  <div class="card mb-6">
+    <div class="flex-between">
+      <div>
+        <div class="card-label">{{ t("Current status") }}</div>
+        <h2 style="margin:4px 0 0">
+          {% if winter_mode_active() %}
+            <span class="accent">{{ t("Reduced polling active") }}</span>
+          {% else %}
+            {{ t("Normal polling") }}
+          {% endif %}
+        </h2>
+      </div>
+      <span class="badge {% if winter_mode_active() %}live{% endif %}"><span class="dot"></span>{{ t("ACTIVE") if winter_mode_active() else t("Off") }}</span>
+    </div>
+    <div class="stat-sub mt-2">
+      {{ t("Cuts the poll cadence to a few times a day instead of every few minutes, to spare the 12V battery while the car sits unused — for a winter break, a long trip, or storage.") }}
+    </div>
+    <div class="flex gap-4 mt-4" style="flex-wrap:wrap;align-items:center">
+      <label class="config-toggle" style="flex:0 1 auto">
+        <input type="radio" name="winter-mode" value="off" {% if winter_mode_setting() == 'off' %}checked{% endif %} onchange="setWinterMode('off')">
+        {{ t("Off") }} <span class="muted">· {{ t("always normal cadence") }}</span>
+      </label>
+      <label class="config-toggle" style="flex:0 1 auto">
+        <input type="radio" name="winter-mode" value="auto" {% if winter_mode_setting() == 'auto' %}checked{% endif %} onchange="setWinterMode('auto')">
+        {{ t("Auto") }} <span class="muted">· {{ t("engages itself after {d}+ days without a drive", d=winter_auto_idle_days) }}</span>
+      </label>
+      <label class="config-toggle" style="flex:0 1 auto">
+        <input type="radio" name="winter-mode" value="on" {% if winter_mode_setting() == 'on' %}checked{% endif %} onchange="setWinterMode('on')">
+        {{ t("On") }} <span class="muted">· {{ t("reduced cadence right now") }}</span>
+      </label>
+    </div>
+    <div class="stat-sub mt-4">
+      {{ t("Plugging in or an unexpected move always wakes it up immediately — the reduced cadence only ever applies while the car is idle and unplugged. Door/lock, GPS and low-battery alerts keep working, just checked less often.") }}
+    </div>
+  </div>
 
   <div class="section-head mt-8 anchor-target" id="sec-alerts">
     <div class="num-tag">{{ t("06.1 / ALERTS & AUTOMATION") }}</div>

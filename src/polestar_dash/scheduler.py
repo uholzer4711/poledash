@@ -246,6 +246,7 @@ def _reschedule(client: PolestarClient, *, charging: bool) -> None:
             base, charging=charging, driving=False,
             night_interval=s.night_poll_interval_min,
             idle_interval=s.idle_poll_interval_min,
+            winter_interval=s.winter_poll_interval_min,
         )
     except Exception:  # noqa: BLE001
         log.exception("_reschedule: interval calc failed — using safe 10 min default")
@@ -396,12 +397,25 @@ def _c3_rest_state() -> str:
 
 
 def _adaptive_interval(
-    base: int, *, charging: bool, driving: bool, night_interval: int, idle_interval: int
+    base: int, *, charging: bool, driving: bool, night_interval: int, idle_interval: int,
+    winter_interval: int | None = None,
 ) -> int:
     """Stretch `base` when the car is at rest. Never slows active use: charging,
-    driving, or an unlocked/recently-moved car keep the base cadence."""
+    driving, or an unlocked/recently-moved car keep the base cadence.
+
+    Winter mode (manual "on", or auto-detected long-term parking) takes
+    priority over the night/idle rules below — it's meant to hold around the
+    clock, not just overnight or while locked, and it must still apply even
+    with adaptive_idle_enabled=false."""
+    if charging or driving:
+        return base
+    if winter_interval is not None:
+        from .app_settings import winter_mode_effective
+
+        if winter_mode_effective():
+            return max(base, winter_interval)
     s = get_settings()
-    if not s.adaptive_idle_enabled or charging or driving:
+    if not s.adaptive_idle_enabled:
         return base
     rest = _c3_rest_state()
     if rest == "in_use":
@@ -623,6 +637,7 @@ def _reschedule_c3(*, charging: bool, driving: bool = False) -> None:
                 s.c3_poll_interval_min, charging=False, driving=False,
                 night_interval=s.c3_night_poll_interval_min,
                 idle_interval=s.c3_idle_poll_interval_min,
+                winter_interval=s.c3_winter_poll_interval_min,
             )
     except Exception:  # noqa: BLE001
         log.exception("_reschedule_c3: interval calc failed — using safe 5 min default")

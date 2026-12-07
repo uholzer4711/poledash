@@ -1,10 +1,11 @@
 # poledash
 
-**Current version: v1.55.3** — 2026-12-04
+**Current version: v1.56.0** — 2026-12-07
 
 | Version | Date | What changed |
 |---|---|---|
-| **v1.55.3** | 2026-12-04 | Fix: bump `pypolestar` to `>=1.13` — Polestar ID switched its login page from PingFederate to Keycloak on 2026-11-27, breaking every poll for a week (`PolestarAuthException: Unable to acquire initial token`); 1.13.0 added Keycloak support (upstream `pypolestar/pypolestar#83`) and declares `backoff` correctly, so the explicit `backoff` pin from v1.55.1 is no longer needed and was removed |
+| **v1.56.0** | 2026-12-07 | New winter mode: a topbar switch (Off/Auto/On) cuts the poll cadence to a few times a day instead of every few minutes, for a car parked unused over winter — "Auto" engages itself once the odometer hasn't moved for 3+ days (configurable), no need to remember to flip it. Charging or an unexpected move still wakes it up immediately; door/lock, GPS and low-battery alerts keep working, just checked less often |
+| v1.55.3 | 2026-12-04 | Fix: bump `pypolestar` to `>=1.13` — Polestar ID switched its login page from PingFederate to Keycloak on 2026-11-27, breaking every poll for a week (`PolestarAuthException: Unable to acquire initial token`); 1.13.0 added Keycloak support (upstream `pypolestar/pypolestar#83`) and declares `backoff` correctly, so the explicit `backoff` pin from v1.55.1 is no longer needed and was removed |
 | v1.55.2 | 2026-11-16 | Fix: pin `sqlmodel<0.0.45` — 0.0.45 switched datetime columns to a new `UTCDateTime` type requiring timezone-aware values by default, breaking this app's naive-UTC storage (tripbook/routes pages 500'd, dashboard SoH + C3-card lookups failed) |
 | v1.55.1 | 2026-11-16 | Fix: pin `backoff` explicitly — `pypolestar` 1.12.7 imports it without declaring it (upstream `pypolestar/pypolestar#81`; fix landed on their `main` but was never released), so a fresh build crash-looped with `ModuleNotFoundError: No module named 'backoff'` |
 | v1.55.0 | 2026-11-16 | New dashboard climate mini-chart: cabin vs. outside vs. target temperature, shown only while climate is actively running (new `/api/c3/climate-history` endpoint walks the current `climate_active` streak) |
@@ -145,6 +146,8 @@ See [`.env.example`](.env.example) for the full list. Most useful:
 | `NIGHT_HOUR_FROM` / `NIGHT_HOUR_TO` | `23` / `5` | Hard-night window (local time, wraps midnight) |
 | `NIGHT_POLL_INTERVAL_MIN` / `C3_NIGHT_POLL_INTERVAL_MIN` | `30` / `30` | Main / C3 cadence during the night window |
 | `IDLE_POLL_INTERVAL_MIN` / `C3_IDLE_POLL_INTERVAL_MIN` | `20` / `15` | Main / C3 cadence when locked & parked (day) |
+| `WINTER_POLL_INTERVAL_MIN` / `C3_WINTER_POLL_INTERVAL_MIN` | `240` / `360` | Main / C3 cadence while winter mode is in effect — the on/off/auto switch itself lives in the topbar + `/settings`, not env |
+| `WINTER_AUTO_IDLE_DAYS` | `3` | "Auto" winter mode engages once the odometer hasn't moved for this many days |
 | `NOTIFY_DOOR_OPEN` / `NOTIFY_UNLOCKED` | `true` | Seed default for the door-open / unlocked alerts (each is toggled + time-windowed on `/settings`) |
 | `NOTIFY_LOG_ERRORS` | `false` | Notify on ERROR/CRITICAL log lines (deduped, 1/source/hour) |
 | `PUBLIC_BASE_URL` | — | External URL for automation one-tap confirm links |

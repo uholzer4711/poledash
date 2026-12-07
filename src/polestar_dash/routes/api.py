@@ -433,6 +433,29 @@ def app_settings_set_language(value: str = Query(...)) -> dict:
     return {"language": get_language()}
 
 
+@router.get("/app-settings/winter-mode")
+def app_settings_get_winter_mode() -> dict:
+    from ..app_settings import WINTER_MODE_VALUES, get_winter_mode, winter_mode_effective
+
+    s = get_settings()
+    return {
+        "mode": get_winter_mode(),
+        "effective": winter_mode_effective(),
+        "values": list(WINTER_MODE_VALUES),
+        "auto_idle_days": s.winter_auto_idle_days,
+    }
+
+
+@router.post("/app-settings/winter-mode")
+def app_settings_set_winter_mode(value: str = Query(...)) -> dict:
+    from ..app_settings import WINTER_MODE_VALUES, set_winter_mode, winter_mode_effective
+
+    if value not in WINTER_MODE_VALUES:
+        raise HTTPException(status_code=400, detail=f"winter mode must be one of {WINTER_MODE_VALUES}")
+    set_winter_mode(value)
+    return {"mode": value, "effective": winter_mode_effective()}
+
+
 # --- Spritmonitor.de export ----------------------------------------------------
 # Manual + automatic export of ChargeSessions as Spritmonitor "fuelings". See
 # spritmonitor.py for the API client + field mapping.

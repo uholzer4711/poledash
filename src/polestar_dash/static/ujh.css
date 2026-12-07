@@ -109,6 +109,45 @@ h3 { font-size: 16px; line-height: 1.2; font-weight: 500; }
 .lang-switch button:hover { color: var(--ujh-ink); }
 .lang-switch button.active { color: var(--ujh-orange); }
 .lang-switch .sep { color: var(--ujh-line-2); }
+
+/* Winter-mode switch (Off / Auto / On) — same chrome as the language switch,
+   exposed top-of-app since it's a seasonal "park it for months" setting the
+   owner needs to find without hunting through /settings. */
+.winter-switch {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: 500 10px/1 var(--ujh-mono); letter-spacing: 0.14em;
+}
+.winter-switch-label { color: var(--ujh-ink-4); margin-right: 2px; }
+.winter-switch button {
+  background: none; border: 0; font: inherit; letter-spacing: inherit;
+  color: var(--ujh-ink-3); cursor: pointer; padding: 2px 1px;
+}
+.winter-switch button:hover { color: var(--ujh-ink); }
+.winter-switch button.active { color: var(--ujh-orange); }
+.winter-switch .sep { color: var(--ujh-line-2); }
+.winter-switch .badge.live { margin-left: var(--ujh-s-2); padding: 2px 6px; }
+
+/* Winter-mode banner — shown app-wide while effectively active. Deliberately
+   NOT an orange fill like .demo-banner: this can stay up for months, and the
+   design system's orange budget (≤5% of surface, signal only) means a
+   permanent full-bleed block is the wrong tool. Neutral bg, orange only on
+   the one accent word. */
+.winter-banner {
+  width: 100%;
+  padding: 8px 16px;
+  background: var(--ujh-bg-3);
+  border-top: 2px solid var(--ujh-orange);
+  border-bottom: 1px solid var(--ujh-line);
+  color: var(--ujh-ink-2);
+  font: 500 12px/1.3 var(--ujh-mono);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.winter-banner .accent { font-style: normal; }
+
+html.view-mobile .winter-switch { font-size: 9px; letter-spacing: 0.08em; gap: 3px; }
+html.view-mobile .winter-switch-label { display: none; }
+html.view-mobile .winter-banner { font-size: 10px; padding: 6px 10px; }
 .live-dot {
   display: inline-block; width: 6px; height: 6px;
   background: var(--ujh-ink-3); margin-right: 8px;
@@ -662,7 +701,7 @@ html.view-mobile .lab-acc-body { padding: var(--ujh-s-4); }
   display: flex; align-items: center; gap: var(--ujh-s-3);
   flex: 1 1 240px; min-width: 220px; cursor: pointer; font-size: 15px;
 }
-.config-toggle input[type=checkbox] {
+.config-toggle input[type=checkbox], .config-toggle input[type=radio] {
   width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--ujh-orange); cursor: pointer;
 }
 .config-window { display: flex; align-items: center; gap: var(--ujh-s-2); }

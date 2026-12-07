@@ -1233,4 +1233,27 @@ TRANSLATIONS_DE: dict[str, str] = {
     "of": "von",
     "Paid (kWh)": "Bezahlt (kWh)",
     "Free (kWh)": "Gratis (kWh)",
+    # --- Winter mode (topbar switch + banner) ---
+    "Winter mode": "Wintermodus",
+    "active — polling reduced to protect the 12V battery.": "aktiv — Abfrage reduziert, um die 12V-Batterie zu schonen.",
+    "Auto-detected: not moved for {d}+ days.": "Automatisch erkannt: seit {d}+ Tagen nicht bewegt.",
+    "Winter mode — minimal polling while the car is parked for months": "Wintermodus — minimale Abfrage, solange das Auto monatelang abgestellt ist",
+    "WINTER": "WINTER",
+    "Off": "Aus",
+    "Auto": "Auto",
+    "On": "An",
+    "ACTIVE": "AKTIV",
+    "06.0 / WINTER MODE": "06.0 / WINTERMODUS",
+    "Parked for": "Abgestellt für",
+    "months": "Monate",
+    "Current status": "Aktueller Status",
+    "Reduced polling active": "Reduzierte Abfrage aktiv",
+    "Normal polling": "Normale Abfrage",
+    "Cuts the poll cadence to a few times a day instead of every few minutes, to spare the 12V battery while the car sits unused — for a winter break, a long trip, or storage.":
+        "Reduziert die Abfrage auf wenige Male pro Tag statt alle paar Minuten, um die 12V-Batterie zu schonen, solange das Auto ungenutzt steht — für die Winterpause, eine längere Reise oder Einlagerung.",
+    "always normal cadence": "immer normale Abfrage",
+    "engages itself after {d}+ days without a drive": "schaltet sich nach {d}+ Tagen ohne Fahrt selbst ein",
+    "reduced cadence right now": "jetzt sofort reduzierte Abfrage",
+    "Plugging in or an unexpected move always wakes it up immediately — the reduced cadence only ever applies while the car is idle and unplugged. Door/lock, GPS and low-battery alerts keep working, just checked less often.":
+        "Anstecken oder eine unerwartete Bewegung weckt die Abfrage sofort wieder auf — die reduzierte Taktung gilt nur, solange das Auto steht und nicht lädt. Tür-/Schloss-, GPS- und Batteriewarnungen funktionieren weiterhin, nur seltener geprüft.",
 }

@@ -42,6 +42,23 @@ def make_templates() -> Jinja2Templates:
     tpl.env.globals["demo_banner_text"] = s.demo_banner_text
     tpl.env.globals["app_version"] = __version__
     tpl.env.globals["c3_enabled"] = s.c3_enabled
+    tpl.env.globals["winter_auto_idle_days"] = s.winter_auto_idle_days
+
+    def winter_mode_setting() -> str:
+        from .app_settings import get_winter_mode
+
+        return get_winter_mode()
+
+    def winter_mode_active() -> bool:
+        from .app_settings import winter_mode_effective
+
+        return winter_mode_effective()
+
+    # Functions, not static values — read live each render (like ui_lang
+    # below) so flipping the switch, or auto-detection kicking in, shows up
+    # on the next page load without a restart.
+    tpl.env.globals["winter_mode_setting"] = winter_mode_setting
+    tpl.env.globals["winter_mode_active"] = winter_mode_active
 
     def car_image_src() -> str:
         """Vehicle image to show: an uploaded file (data dir) wins, else the
